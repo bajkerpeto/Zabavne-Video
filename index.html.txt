@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VideoDarček - Originálne video pozdravy na mieru</title>
+<style>
+body { font-family: Arial, sans-serif; background: #f5f7fa; margin: 0; padding: 0; }
+header { background: #3a86ff; color: white; padding: 20px; text-align: center; }
+.container { max-width: 600px; margin: 30px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+h1 { margin-top: 0; }
+label { display: block; margin: 15px 0 5px; font-weight: bold; }
+input[type="text"], input[type="email"], select { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; }
+input[type="file"] { margin-top: 5px; }
+.consent { margin: 15px 0; }
+button { background: #3a86ff; color: white; border: none; padding: 12px 20px; font-size: 16px; border-radius: 4px; cursor: pointer; }
+button:disabled { background: #a0c4ff; cursor: not-allowed; }
+.lang-switch { text-align: right; margin-bottom: 10px; }
+.lang-switch button { background: none; border: none; cursor: pointer; font-weight: bold; margin-left: 10px; color: #3a86ff; }
+.error { color: red; font-size: 0.9em; margin-top: 5px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1 id="title">VideoDarček</h1>
+<p id="slogan">Originálne video pozdravy na mieru – rýchlo, jednoducho, osobne.</p>
+</header>
+
+<div class="container">
+<div class="lang-switch">
+<button type="button" onclick="setLang('sk')">Slovenčina</button> |
+<button type="button" onclick="setLang('cz')">Čeština</button>
+</div>
+
+<form id="videoForm" novalidate>
+<label for="name" id="labelName">Meno osoby, pre ktorú je video</label>
+<input type="text" id="name" name="name" required />
+<div class="error" id="errorName"></div>
+
+<label for="email" id="labelEmail">Váš e-mail</label>
+<input type="email" id="email" name="email" required />
+<div class="error" id="errorEmail"></div>
+
+<label for="character" id="labelCharacter">Vyberte postavu</label>
+<select id="character" name="character" required>
+<option value="" disabled selected>-- Vyberte --</option>
+<option value="max_retro">Max Retro</option>
+<option value="luna_pixel">Luna Pixel</option>
+<option value="commander_bolt">Commander Bolt</option>
+</select>
+<div class="error" id="errorCharacter"></div>
+
+<label for="photo" id="labelPhoto">Nahrajte fotku osoby (voliteľné)</label>
+<input type="file" id="photo" name="photo" accept="image/*" />
+
+<div class="consent">
+<input type="checkbox" id="consent1" name="consent1" required />
+<label for="consent1" id="labelConsent1">
+Súhlasím so spracovaním mojich osobných údajov na účel vytvorenia videa.
+</label>
+</div>
+<div class="consent">
+<input type="checkbox" id="consent2" name="consent2" required />
+<label for="consent2" id="labelConsent2">
+Potvrdzujem, že fotka, ktorú som nahral/a, je moja alebo mám súhlas osoby na nej.
+</label>
+</div>
+
+<button type="submit" id="submitBtn" disabled>Odoslať objednávku</button>
+</form>
+</div>
+
+<script>
+const texts = {
+sk: {
+title: "VideoDarček",
+slogan: "Originálne video pozdravy na mieru – rýchlo, jednoducho, osobne.",
+labelName: "Meno osoby, pre ktorú je video",
+labelEmail: "Váš e-mail",
+labelCharacter: "Vyberte postavu",
+labelPhoto: "Nahrajte fotku osoby (voliteľné)",
+labelConsent1: "Súhlasím so spracovaním mojich osobných údajov na účel vytvorenia videa.",
+labelConsent2: "Potvrdzujem, že fotka, ktorú som nahral/a, je moja alebo mám súhlas osoby na nej.",
+submitBtn: "Odoslať objednávku",
+errors: {
+name: "Prosím, zadajte meno.",
+email: "Zadajte platný e-mail.",
+character: "Vyberte postavu.",
+consent1: "Musíte súhlasiť so spracovaním údajov.",
+consent2: "Musíte potvrdiť vlastníctvo fotky."
+}
+},
+cz: {
+title: "VideoDarček",
+slogan: "Originální video pozdravy na míru – rychle, jednoduše, osobně.",
+labelName: "Jméno osoby, pro kterou je video",
+labelEmail: "Váš e-mail",
+labelCharacter: "Vyberte postavu",
+labelPhoto: "Nahrajte fotku osoby (volitelně)",
+labelConsent1: "Souhlasím se zpracováním osobních údajů za účelem vytvoření videa.",
+labelConsent2: "Potvrzuji, že fotka, kterou jsem nahrál/a, je moje nebo mám souhlas osoby na ní.",
+submitBtn: "Odeslat objednávku",
+errors: {
+name: "Prosím, zadejte jméno.",
+email: "Zadejte platný e-mail.",
+character: "Vyberte postavu.",
+consent1: "Musíte souhlasit se zpracováním údajů.",
+consent2: "Musíte potvrdit vlastnictví fotky."
+}
+}
+};
+
+let currentLang = "sk";
+
+function setLang(lang) {
+currentLang = lang;
+document.documentElement.lang = lang;
+const t = texts[lang];
+
+document.getElementById("title").textContent = t.title;
+document.getElementById("slogan").textContent = t.slogan;
+document.getElementById("labelName").textContent = t.labelName;
+document.getElementById("labelEmail").textContent = t.labelEmail;
+document.getElementById("labelCharacter").textContent = t.labelCharacter;
+document.getElementById("labelPhoto").textContent = t.labelPhoto;
+document.getElementById("labelConsent1").textContent = t.labelConsent1;
+document.getElementById("labelConsent2").textContent = t.labelConsent2;
+document.getElementById("submitBtn").textContent = t.submitBtn;
+
+clearErrors();
+}
+
+function clearErrors() {
+["errorName", "errorEmail", "errorCharacter"].forEach(id => {
+document.getElementById(id).textContent = "";
+});
+}
+
+function validateForm() {
+clearErrors();
+const t = texts[currentLang];
+let valid = true;
+
+const name = document.getElementById("name").value.trim();
+if (!name) {
+document.getElementById("errorName").textContent = t.errors.name;
+valid = false;
+}
+
+const email = document.getElementById("email").value.trim();
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+if (!email || !emailPattern.test(email)) {
+document.getElementById("errorEmail").textContent = t.errors.email;
+valid = false;
+}
+
+const character = document.getElementById("character").value;
+if (!character) {
+document.getElementById("errorCharacter").textContent = t.errors.character;
+valid = false;
+}
+
+const consent1 = document.getElementById("consent1").checked;
+const consent2 = document.getElementById("consent2").checked;
+
+if (!consent1) {
+alert(t.errors.consent1);
+valid = false;
+}
+if (!consent2) {
+alert(t.errors.consent2);
+valid = false;
+}
+
+return valid;
+}
+
+document.getElementById("videoForm").addEventListener
